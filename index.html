@@ -992,6 +992,50 @@
     initQuickPills();
     loadTicker('NVDA');
   </script>
+    <!-- ...existing HTML, cards, and Chart.js <script> tag... -->
+
+  <script>
+    // 1. Put the loader snippet here (top of your app script)
+    let LIVE_IV_DATA = null;
+
+    async function loadLiveIvData() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        LIVE_IV_DATA = await res.json();
+        return LIVE_IV_DATA;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getTickerRecord(symbol) {
+      const key = symbol.trim().toUpperCase();
+      if (!LIVE_IV_DATA || !LIVE_IV_DATA[key]) return null;
+      const rec = LIVE_IV_DATA[key];
+      return {
+        symbol: key,
+        currentIv: rec.current_iv,
+        ivRank: rec.iv_rank,
+        ivPercentile: rec.iv_percentile,
+        high52w: rec.high_52w,
+        low52w: rec.low_52w,
+        updated: rec.updated,
+        history: Array.isArray(rec.history) ? rec.history : [],
+        source: "live"
+      };
+    }
+
+    // 2. Existing app functions (e.g., renderDashboard, analyzeTicker)
+    async function initApp() {
+      await loadLiveIvData();
+      // call your existing initial render using getTickerRecord(...) if present
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+
 </body>
 </html>
 ```
