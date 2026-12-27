@@ -1,0 +1,114 @@
+{
+  "MU": {
+    "current_iv": 56.08,
+    "high_52w": 56.08,
+    "low_52w": 56.08,
+    "iv_rank": 0.0,
+    "iv_percentile": 0.0,
+    "updated": "2026-12-27",
+    "seed_high": null,
+    "seed_low": null,
+    "history": [
+      {
+        "date": "2026-12-27",
+        "iv": 56.08
+      }
+    ]
+  },
+  "NVDA": {
+    "current_iv": 48.67,
+    "high_52w": 48.67,
+    "low_52w": 48.67,
+    "iv_rank": 0.0,
+    "iv_percentile": 0.0,
+    "updated": "2026-12-27",
+    "seed_high": null,
+    "seed_low": null,
+    "history": [
+      {
+        "date": "2026-12-27",
+        "iv": 48.67
+      }
+    ]
+  },
+  "SPY": {
+    "current_iv": 13.17,
+    "high_52w": 13.17,
+    "low_52w": 13.17,
+    "iv_rank": 0.0,
+    "iv_percentile": 0.0,
+    "updated": "2026-12-27",
+    "seed_high": null,
+    "seed_low": null,
+    "history": [
+      {
+        "date": "2026-12-27",
+        "iv": 13.17
+      }
+    ]
+  },
+  "AAPL": {
+    "current_iv": 24.14,
+    "high_52w": 24.14,
+    "low_52w": 24.14,
+    "iv_rank": 0.0,
+    "iv_percentile": 0.0,
+    "updated": "2026-12-27",
+    "seed_high": null,
+    "seed_low": null,
+    "history": [
+      {
+        "date": "2026-12-27",
+        "iv": 24.14
+      }
+    ]
+  },
+  "TSLA": {
+    "current_iv": 44.39,
+    "high_52w": 44.39,
+    "low_52w": 44.39,
+    "iv_rank": 0.0,
+    "iv_percentile": 0.0,
+    "updated": "2026-12-27",
+    "seed_high": null,
+    "seed_low": null,
+    "history": [
+      {
+        "date": "2026-12-27",
+        "iv": 44.39
+      }
+    ]
+  },
+  "META": {
+    "current_iv": 42.29,
+    "high_52w": 42.29,
+    "low_52w": 42.29,
+    "iv_rank": 0.0,
+    "iv_percentile": 0.0,
+    "updated": "2026-12-27",
+    "seed_high": null,
+    "seed_low": null,
+    "history": [
+      {
+        "date": "2026-12-27",
+        "iv": 42.29
+      }
+    ]
+  },
+  "PLTR": {
+    "current_iv": 43.54,
+    "high_52w": 43.54,
+    "low_52w": 43.54,
+    "iv_rank": 0.0,
+    "iv_percentile": 0.0,
+    "updated": "2026-12-27",
+    "seed_high": null,
+    "seed_low": null,
+    "history": [
+      {
+        "date": "2026-12-27",
+        "iv": 43.54
+      }
+    ]
+  }
+}
