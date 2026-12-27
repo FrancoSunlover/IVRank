@@ -1,1 +1,997 @@
 
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IV & IV Rank Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            terminal: {
+              bg: '#0b0f19',
+              card: '#111827',
+              cardHover: '#161f33',
+              border: '#1e293b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-terminal-border bg-[#0b0f19]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">IV &amp; IV Rank Tracker</h1>
+            <p class="text-[11px] text-slate-400 leading-tight">Options Volatility Terminal</p>
+          </div>
+        </div>
+        <!-- Mobile Custom Inputs Button -->
+        <button id="openCustomModalMobile" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          Inputs
+        </button>
+      </div>
+
+      <!-- Search Bar + Action -->
+      <div class="flex items-center gap-2 w-full md:w-auto">
+        <form id="tickerForm" class="relative flex items-center flex-1 md:w-72">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="tickerInput"
+            type="text"
+            maxlength="10"
+            placeholder="Ticker (e.g. NVDA, SPY, MELI)"
+            class="w-full pl-9 pr-20 py-2 rounded-lg bg-slate-900 border border-slate-700/80 text-sm text-white placeholder-slate-500 uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/60 transition mono"
+          />
+          <button
+            type="submit"
+            class="absolute right-1.5 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-xs font-semibold text-white transition"
+          >
+            Analyze
+          </button>
+        </form>
+
+        <!-- Desktop Custom Inputs Button -->
+        <button
+          id="openCustomModal"
+          class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition whitespace-nowrap"
+        >
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+          Custom Inputs
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- Quick-Select Pills & Demo Mode Notice -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Pills -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1">Popular:</span>
+        <div id="quickPills" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <!-- Subtle Mode Badge -->
+      <div id="modeBanner" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <span><strong class="font-semibold">Simulated / Demo Data</strong> — Browser apps cannot call paid options feeds without an API key.</span>
+        <button id="bannerCustomBtn" class="underline decoration-amber-400/60 hover:text-amber-200 font-medium whitespace-nowrap">Enter real IV</button>
+      </div>
+    </div>
+
+    <!-- Active Ticker Title Row -->
+    <div class="flex flex-wrap items-baseline justify-between gap-3 pt-1">
+      <div class="flex items-baseline gap-3">
+        <h2 id="activeTickerTitle" class="text-2xl sm:text-3xl font-bold text-white tracking-tight mono">NVDA</h2>
+        <span id="activeTickerName" class="text-sm text-slate-400">NVIDIA Corporation</span>
+        <span id="regimeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide border"></span>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span>Mean 52W IV:</span>
+        <span id="meanIvLabel" class="mono text-slate-200 font-medium">--</span>
+        <span class="text-slate-600">|</span>
+        <span>Lookback:</span>
+        <span class="mono text-slate-200">252 Trading Days</span>
+      </div>
+    </div>
+
+    <!-- Key Metrics Cards Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 1: Current IV -->
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-4 hover:border-slate-700 transition">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Current IV</span>
+          <span id="ivChangeBadge" class="text-xs mono font-semibold px-2 py-0.5 rounded-md"></span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="currentIvValue" class="text-3xl font-bold text-white mono">--%</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">Annualized 30D implied volatility</p>
+      </div>
+
+      <!-- Card 2: IV Rank (IVR) -->
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-4 hover:border-slate-700 transition">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">IV Rank (IVR)</span>
+          <span id="ivrLabel" class="text-[11px] font-semibold uppercase tracking-wide">--</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="ivrValue" class="text-3xl font-bold mono">--%</span>
+        </div>
+        <!-- Color-coded Gauge Bar -->
+        <div class="mt-3">
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden relative">
+            <div id="ivrGaugeBar" class="h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-500 mono mt-1">
+            <span>0%</span>
+            <span>30%</span>
+            <span>60%</span>
+            <span>100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: IV Percentile (IVP) -->
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-4 hover:border-slate-700 transition">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">IV Percentile (IVP)</span>
+          <span class="text-[11px] text-slate-500 mono">252d</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span id="ivpValue" class="text-3xl font-bold text-cyan-400 mono">--%</span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">Days in past year with IV below today</p>
+      </div>
+
+      <!-- Card 4: Expected Moves -->
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-4 hover:border-slate-700 transition">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Implied Moves (1&sigma;)</span>
+          <span class="text-[10px] text-slate-500">from IV</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-1">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">1-Day Move</div>
+            <div id="move1dValue" class="text-lg font-bold text-slate-100 mono mt-0.5">&plusmn;--%</div>
+          </div>
+          <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">30-Day Move</div>
+            <div id="move30dValue" class="text-lg font-bold text-slate-100 mono mt-0.5">&plusmn;--%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 52-Week High / Low Strip -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="bg-terminal-card border border-terminal-border rounded-xl px-4 py-3 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">52-Week High IV</span>
+          <div id="highIvDate" class="text-xs text-slate-500 mt-0.5">--</div>
+        </div>
+        <span id="highIvValue" class="text-xl font-bold text-rose-400 mono">--%</span>
+      </div>
+      <div class="bg-terminal-card border border-terminal-border rounded-xl px-4 py-3 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">52-Week Low IV</span>
+          <div id="lowIvDate" class="text-xs text-slate-500 mt-0.5">--</div>
+        </div>
+        <span id="lowIvValue" class="text-xl font-bold text-emerald-400 mono">--%</span>
+      </div>
+    </section>
+
+    <!-- Main Line Chart Card -->
+    <section class="bg-terminal-card border border-terminal-border rounded-xl p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-sm font-semibold text-white">Implied Volatility History</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Historical IV with 52W High, 52W Low, Mean IV &amp; Current IV reference levels</p>
+        </div>
+        <!-- Timeframe Toggle Buttons -->
+        <div id="timeframeControls" class="inline-flex items-center bg-slate-900 border border-slate-800 rounded-lg p-1 self-start">
+          <button data-days="21" class="tf-btn px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">1M</button>
+          <button data-days="63" class="tf-btn px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">3M</button>
+          <button data-days="126" class="tf-btn px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">6M</button>
+          <button data-days="252" class="tf-btn px-3 py-1 rounded-md text-xs font-semibold bg-slate-700 text-white transition">1Y</button>
+        </div>
+      </div>
+
+      <div class="relative w-full h-72 sm:h-80 lg:h-96">
+        <canvas id="ivLineChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Secondary Visuals Grid: Range Bar + Regime Distribution -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- 52-Week Range Bar -->
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-5 flex flex-col justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-white">52-Week IV Range Position</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Where Current IV sits between the 52-week low and high</p>
+        </div>
+
+        <div class="my-8">
+          <!-- Marker label -->
+          <div class="relative w-full h-7 mb-1">
+            <div id="rangePointer" class="absolute -translate-x-1/2 flex flex-col items-center transition-all duration-500" style="left: 50%;">
+              <span id="rangePointerText" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-[11px] font-bold mono text-white whitespace-nowrap shadow-md">--%</span>
+              <span class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[5px] border-t-slate-600"></span>
+            </div>
+          </div>
+
+          <!-- Gradient Bar -->
+          <div class="relative w-full h-4 rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 shadow-inner">
+            <div id="rangeDot" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-white border-[3px] border-slate-900 shadow-lg transition-all duration-500" style="left: 50%;"></div>
+          </div>
+
+          <!-- Low / Mean / High labels -->
+          <div class="flex justify-between items-start mt-3 text-xs mono">
+            <div>
+              <div class="text-emerald-400 font-semibold" id="barLowText">--%</div>
+              <div class="text-[10px] text-slate-500 font-sans">52W Low</div>
+            </div>
+            <div class="text-center">
+              <div class="text-slate-300 font-medium" id="barMeanText">--%</div>
+              <div class="text-[10px] text-slate-500 font-sans">52W Mean</div>
+            </div>
+            <div class="text-right">
+              <div class="text-rose-400 font-semibold" id="barHighText">--%</div>
+              <div class="text-[10px] text-slate-500 font-sans">52W High</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-400 bg-slate-900/60 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between">
+          <span>Distance to 52W High: <strong id="distHighText" class="mono text-slate-200">--</strong></span>
+          <span>Above 52W Low: <strong id="distLowText" class="mono text-slate-200">--</strong></span>
+        </div>
+      </div>
+
+      <!-- IV Rank Distribution / Zone Chart -->
+      <div class="bg-terminal-card border border-terminal-border rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">IV Rank Regime Distribution</h3>
+            <p class="text-xs text-slate-400 mt-0.5">% of past 252 trading days spent in each IV Rank zone</p>
+          </div>
+        </div>
+        <div class="relative w-full h-56">
+          <canvas id="regimeBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-terminal-border mt-8 py-4 text-center text-xs text-slate-500">
+    IV &amp; IV Rank Tracker &middot; Educational &amp; analytical visualization tool. Simulated data is deterministic per ticker unless overridden via Custom Inputs.
+  </footer>
+
+  <!-- Custom Inputs Modal -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-terminal-card border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <div>
+          <h3 class="text-base font-semibold text-white">Custom IV Inputs</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Override demo values with real options-chain data</p>
+        </div>
+        <button id="closeCustomModal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="customInputsForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Ticker Symbol</label>
+          <input id="customTicker" type="text" maxlength="10" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white uppercase mono focus:outline-none focus:ring-2 focus:ring-cyan-500/50" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Current IV (%)</label>
+            <input id="customCurrentIv" type="number" step="0.1" min="1" max="500" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white mono focus:outline-none focus:ring-2 focus:ring-cyan-500/50" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">52W Low (%)</label>
+            <input id="customLowIv" type="number" step="0.1" min="0.5" max="499" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">52W High (%)</label>
+            <input id="customHighIv" type="number" step="0.1" min="1" max="600" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white mono focus:outline-none focus:ring-2 focus:ring-rose-500/50" />
+          </div>
+        </div>
+
+        <p id="customFormError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2"></p>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="resetDemoBtn" class="text-xs text-slate-400 hover:text-slate-200 underline decoration-slate-600">Reset to Demo Data</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelCustomBtn" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition">Apply &amp; Recalculate</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // Known ticker metadata & baseline volatility profiles for realistic demo data
+    const TICKER_PROFILES = {
+      NVDA: { name: 'NVIDIA Corporation', base: 48, min: 32, max: 78, currentBias: 0.42 },
+      SPY:  { name: 'SPDR S&P 500 ETF Trust', base: 16, min: 11, max: 31, currentBias: 0.25 },
+      AAPL: { name: 'Apple Inc.', base: 24, min: 16, max: 42, currentBias: 0.34 },
+      TSLA: { name: 'Tesla, Inc.', base: 58, min: 38, max: 96, currentBias: 0.68 },
+      META: { name: 'Meta Platforms, Inc.', base: 36, min: 24, max: 62, currentBias: 0.51 },
+      MU:   { name: 'Micron Technology, Inc.', base: 46, min: 31, max: 76, currentBias: 0.72 },
+      PLTR: { name: 'Palantir Technologies Inc.', base: 62, min: 40, max: 108, currentBias: 0.58 },
+      ASML: { name: 'ASML Holding N.V.', base: 34, min: 23, max: 55, currentBias: 0.46 },
+      SOFI: { name: 'SoFi Technologies, Inc.', base: 54, min: 36, max: 89, currentBias: 0.61 },
+      MELI: { name: 'MercadoLibre, Inc.', base: 39, min: 26, max: 64, currentBias: 0.39 }
+    };
+
+    const QUICK_TICKERS = ['NVDA', 'SPY', 'AAPL', 'TSLA', 'META', 'MU', 'PLTR'];
+
+    // State
+    let currentTicker = 'NVDA';
+    let currentTimeframe = 252;
+    let activeDataset = null;
+    let isCustomMode = false;
+    let ivLineChartInstance = null;
+    let regimeBarChartInstance = null;
+
+    // Deterministic seeded PRNG (Mulberry32) so any ticker symbol always gives consistent history
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Generate 252 trading-day dates ending today
+    function generateTradingDates(count) {
+      const dates = [];
+      const cursor = new Date();
+      while (dates.length < count) {
+        const day = cursor.getDay();
+        if (day !== 0 && day !== 6) {
+          const yyyy = cursor.getFullYear();
+          const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+          const dd = String(cursor.getDate()).padStart(2, '0');
+          dates.push(`${yyyy}-${mm}-${dd}`);
+        }
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return dates.reverse();
+    }
+
+    // Generate simulated 252-day IV series for a given ticker (or bounded by custom inputs)
+    function buildDataset(ticker, customOverride = null) {
+      const cleanTicker = ticker.trim().toUpperCase() || 'NVDA';
+      const profile = TICKER_PROFILES[cleanTicker] || (() => {
+        const r = mulberry32(hashString(cleanTicker));
+        const base = 22 + r() * 38;
+        return {
+          name: `${cleanTicker} (Simulated Profile)`,
+          base,
+          min: Math.max(10, base * 0.62),
+          max: base * 1.65,
+          currentBias: r()
+        };
+      })();
+
+      const rand = mulberry32(hashString(cleanTicker + (customOverride ? '_C' : '_DEMO')));
+      const days = 252;
+      const dates = generateTradingDates(days);
+
+      const targetLow = customOverride ? customOverride.low : profile.min;
+      const targetHigh = customOverride ? customOverride.high : profile.max;
+      const targetCurrent = customOverride
+        ? customOverride.current
+        : targetLow + (targetHigh - targetLow) * profile.currentBias;
+
+      // Mean-reverting random walk with occasional earnings-like spikes
+      const values = [];
+      let v = targetLow + (targetHigh - targetLow) * (0.25 + rand() * 0.5);
+      const meanTarget = (targetLow + targetHigh) * 0.45;
+
+      for (let i = 0; i < days; i++) {
+        // Periodic quarterly IV ramp & crush
+        const cycle = (i % 63);
+        const earningsBump = cycle > 54 && cycle < 62 ? 0.045 * (targetHigh - targetLow) : 0;
+        const earningsCrush = cycle === 62 ? -0.14 * (targetHigh - targetLow) : 0;
+
+        const pull = (meanTarget - v) * 0.04;
+        const noise = (rand() - 0.5) * (targetHigh - targetLow) * 0.14;
+        v = v + pull + noise + earningsBump + earningsCrush;
+
+        // Soft clamp inside range
+        if (v < targetLow) v = targetLow + rand() * (targetHigh - targetLow) * 0.04;
+        if (v > targetHigh) v = targetHigh - rand() * (targetHigh - targetLow) * 0.04;
+        values.push(v);
+      }
+
+      // Force exact high/low markers inside series if using custom override or demo range
+      const highIdx = Math.floor(25 + rand() * 140);
+      const lowIdx = Math.floor(10 + rand() * 180);
+      values[highIdx] = targetHigh;
+      values[lowIdx === highIdx ? (lowIdx + 15) % (days - 5) : lowIdx] = targetLow;
+
+      // Set final day to targetCurrent
+      values[days - 1] = targetCurrent;
+
+      // Round values cleanly to 1 decimal
+      const rounded = values.map((x) => Math.round(x * 10) / 10);
+
+      // Compute exact stats from series
+      let highVal = -Infinity;
+      let lowVal = Infinity;
+      let highDate = dates[0];
+      let lowDate = dates[0];
+      let sum = 0;
+
+      for (let i = 0; i < rounded.length; i++) {
+        sum += rounded[i];
+        if (rounded[i] > highVal) {
+          highVal = rounded[i];
+          highDate = dates[i];
+        }
+        if (rounded[i] < lowVal) {
+          lowVal = rounded[i];
+          lowDate = dates[i];
+        }
+      }
+
+      const currentIv = rounded[rounded.length - 1];
+      const prevIv = rounded[rounded.length - 2];
+      const dailyChange = Math.round((currentIv - prevIv) * 10) / 10;
+      const meanIv = Math.round((sum / rounded.length) * 10) / 10;
+
+      const ivr = highVal > lowVal
+        ? Math.round(((currentIv - lowVal) / (highVal - lowVal)) * 1000) / 10
+        : 50;
+
+      const daysBelow = rounded.filter((x) => x < currentIv).length;
+      const ivp = Math.round((daysBelow / rounded.length) * 1000) / 10;
+
+      // Distribution across Low (<30), Medium (30-60), High (>60) IV Rank zones
+      let zoneLow = 0;
+      let zoneMed = 0;
+      let zoneHigh = 0;
+      for (const x of rounded) {
+        const dayIvr = highVal > lowVal ? ((x - lowVal) / (highVal - lowVal)) * 100 : 50;
+        if (dayIvr < 30) zoneLow++;
+        else if (dayIvr <= 60) zoneMed++;
+        else zoneHigh++;
+      }
+
+      const move1d = Math.round((currentIv / Math.sqrt(252)) * 100) / 100;
+      const move30d = Math.round((currentIv * Math.sqrt(30 / 365)) * 100) / 100;
+
+      return {
+        ticker: cleanTicker,
+        name: customOverride ? `${cleanTicker} (Custom Inputs)` : profile.name,
+        dates,
+        values: rounded,
+        currentIv,
+        prevIv,
+        dailyChange,
+        highVal,
+        highDate,
+        lowVal,
+        lowDate,
+        meanIv,
+        ivr: Math.max(0, Math.min(100, ivr)),
+        ivp,
+        move1d,
+        move30d,
+        zones: {
+          lowPct: Math.round((zoneLow / days) * 1000) / 10,
+          medPct: Math.round((zoneMed / days) * 1000) / 10,
+          highPct: Math.round((zoneHigh / days) * 1000) / 10
+        }
+      };
+    }
+
+    // Color scheme based on IV Rank regime
+    function getRegimeStyle(ivr) {
+      if (ivr < 30) {
+        return {
+          label: 'Low IV',
+          textClass: 'text-emerald-400',
+          barClass: 'bg-emerald-500',
+          badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          hex: '#10b981'
+        };
+      } else if (ivr <= 60) {
+        return {
+          label: 'Neutral IV',
+          textClass: 'text-amber-400',
+          barClass: 'bg-amber-400',
+          badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          hex: '#f59e0b'
+        };
+      }
+      return {
+        label: 'High IV',
+        textClass: 'text-rose-400',
+        barClass: 'bg-rose-500',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        hex: '#f43f5e'
+      };
+    }
+
+    // Format ISO date nicely
+    function formatDateShort(iso) {
+      const [y, m, d] = iso.split('-');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${months[parseInt(m, 10) - 1]} ${parseInt(d, 10)}, ${y}`;
+    }
+
+    // Render all KPI cards, range bar, and charts
+    function renderDashboard(ds) {
+      const regime = getRegimeStyle(ds.ivr);
+
+      // Header row
+      document.getElementById('activeTickerTitle').textContent = ds.ticker;
+      document.getElementById('activeTickerName').textContent = ds.name;
+      const badge = document.getElementById('regimeBadge');
+      badge.textContent = regime.label;
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide border ${regime.badgeClass}`;
+      document.getElementById('meanIvLabel').textContent = `${ds.meanIv.toFixed(1)}%`;
+
+      // Banner mode state
+      const banner = document.getElementById('modeBanner');
+      if (isCustomMode) {
+        banner.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs';
+        banner.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span><span><strong class="font-semibold">Custom Inputs Active</strong> — Showing your manual Current, 52W High &amp; Low IV values.</span><button id="bannerCustomBtn" class="underline decoration-cyan-400/60 hover:text-cyan-200 font-medium whitespace-nowrap">Edit</button>`;
+      } else {
+        banner.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs';
+        banner.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span><span><strong class="font-semibold">Simulated / Demo Data</strong> — Browser apps cannot call paid options feeds without an API key.</span><button id="bannerCustomBtn" class="underline decoration-amber-400/60 hover:text-amber-200 font-medium whitespace-nowrap">Enter real IV</button>`;
+      }
+      document.getElementById('bannerCustomBtn').addEventListener('click', openModal);
+
+      // Card 1: Current IV
+      document.getElementById('currentIvValue').textContent = `${ds.currentIv.toFixed(1)}%`;
+      const chgBadge = document.getElementById('ivChangeBadge');
+      const isUp = ds.dailyChange >= 0;
+      chgBadge.textContent = `${isUp ? '+' : ''}${ds.dailyChange.toFixed(1)} pts`;
+      chgBadge.className = `text-xs mono font-semibold px-2 py-0.5 rounded-md ${
+        isUp ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-400'
+      }`;
+
+      // Card 2: IV Rank
+      const ivrValEl = document.getElementById('ivrValue');
+      ivrValEl.textContent = `${ds.ivr.toFixed(1)}%`;
+      ivrValEl.className = `text-3xl font-bold mono ${regime.textClass}`;
+      const ivrLbl = document.getElementById('ivrLabel');
+      ivrLbl.textContent = regime.label;
+      ivrLbl.className = `text-[11px] font-semibold uppercase tracking-wide ${regime.textClass}`;
+      const gauge = document.getElementById('ivrGaugeBar');
+      gauge.style.width = `${ds.ivr}%`;
+      gauge.className = `h-full rounded-full transition-all duration-500 ${regime.barClass}`;
+
+      // Card 3: IV Percentile
+      document.getElementById('ivpValue').textContent = `${ds.ivp.toFixed(1)}%`;
+
+      // Card 4: Implied Moves
+      document.getElementById('move1dValue').textContent = `\u00B1${ds.move1d.toFixed(2)}%`;
+      document.getElementById('move30dValue').textContent = `\u00B1${ds.move30d.toFixed(2)}%`;
+
+      // 52W High / Low cards
+      document.getElementById('highIvValue').textContent = `${ds.highVal.toFixed(1)}%`;
+      document.getElementById('highIvDate').textContent = formatDateShort(ds.highDate);
+      document.getElementById('lowIvValue').textContent = `${ds.lowVal.toFixed(1)}%`;
+      document.getElementById('lowIvDate').textContent = formatDateShort(ds.lowDate);
+
+      // Range bar visual
+      const clampedPct = Math.max(0, Math.min(100, ds.ivr));
+      document.getElementById('rangePointer').style.left = `${clampedPct}%`;
+      document.getElementById('rangeDot').style.left = `${clampedPct}%`;
+      document.getElementById('rangePointerText').textContent = `${ds.currentIv.toFixed(1)}%`;
+      document.getElementById('barLowText').textContent = `${ds.lowVal.toFixed(1)}%`;
+      document.getElementById('barMeanText').textContent = `${ds.meanIv.toFixed(1)}%`;
+      document.getElementById('barHighText').textContent = `${ds.highVal.toFixed(1)}%`;
+
+      document.getElementById('distHighText').textContent = `-${(ds.highVal - ds.currentIv).toFixed(1)} pts`;
+      document.getElementById('distLowText').textContent = `+${(ds.currentIv - ds.lowVal).toFixed(1)} pts`;
+
+      // Update active pill styling
+      document.querySelectorAll('.ticker-pill').forEach((btn) => {
+        if (btn.dataset.ticker === ds.ticker) {
+          btn.className = 'ticker-pill px-2.5 py-1 rounded-md text-xs font-semibold mono bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 transition';
+        } else {
+          btn.className = 'ticker-pill px-2.5 py-1 rounded-md text-xs font-medium mono bg-slate-800/70 text-slate-300 border border-slate-700/80 hover:border-slate-500 hover:text-white transition';
+        }
+      });
+
+      renderLineChart(ds, currentTimeframe);
+      renderRegimeChart(ds);
+    }
+
+    // Main 52W Implied Volatility Line Chart
+    function renderLineChart(ds, timeframeDays) {
+      const ctx = document.getElementById('ivLineChart').getContext('2d');
+      const sliceCount = Math.min(timeframeDays, ds.dates.length);
+      const dates = ds.dates.slice(-sliceCount);
+      const values = ds.values.slice(-sliceCount);
+      const labels = dates.map((d) => {
+        const [, m, day] = d.split('-');
+        return `${m}/${day}`;
+      });
+
+      const highLine = Array(sliceCount).fill(ds.highVal);
+      const lowLine = Array(sliceCount).fill(ds.lowVal);
+      const meanLine = Array(sliceCount).fill(ds.meanIv);
+
+      const pointRadii = values.map((_, i) => (i === values.length - 1 ? 6 : 0));
+      const pointHoverRadii = values.map((_, i) => (i === values.length - 1 ? 8 : 5));
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 320);
+      gradient.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+      gradient.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+      if (ivLineChartInstance) {
+        ivLineChartInstance.destroy();
+      }
+
+      ivLineChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: `${ds.ticker} IV (%)`,
+              data: values,
+              borderColor: '#38bdf8',
+              backgroundColor: gradient,
+              borderWidth: 2.2,
+              fill: true,
+              tension: 0.22,
+              pointRadius: pointRadii,
+              pointHoverRadius: pointHoverRadii,
+              pointBackgroundColor: '#38bdf8',
+              pointBorderColor: '#0b0f19',
+              pointBorderWidth: 2,
+              order: 1
+            },
+            {
+              label: `52W High (${ds.highVal.toFixed(1)}%)`,
+              data: highLine,
+              borderColor: 'rgba(244, 63, 94, 0.65)',
+              borderWidth: 1.4,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              fill: false,
+              order: 2
+            },
+            {
+              label: `52W Mean (${ds.meanIv.toFixed(1)}%)`,
+              data: meanLine,
+              borderColor: 'rgba(148, 163, 184, 0.55)',
+              borderWidth: 1.3,
+              borderDash: [4, 4],
+              pointRadius: 0,
+              fill: false,
+              order: 3
+            },
+            {
+              label: `52W Low (${ds.lowVal.toFixed(1)}%)`,
+              data: lowLine,
+              borderColor: 'rgba(16, 185, 129, 0.65)',
+              borderWidth: 1.4,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              fill: false,
+              order: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'end',
+              labels: {
+                color: '#cbd5e1',
+                boxWidth: 14,
+                boxHeight: 2,
+                padding: 14,
+                font: { family: 'Inter', size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#f8fafc',
+              bodyColor: '#e2e8f0',
+              titleFont: { family: 'JetBrains Mono', size: 12 },
+              bodyFont: { family: 'JetBrains Mono', size: 12 },
+              padding: 10,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  return formatDateShort(dates[idx]);
+                },
+                label: (ctxItem) => {
+                  return ` ${ctxItem.dataset.label.split(' (')[0]}: ${ctxItem.parsed.y.toFixed(1)}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(30, 41, 59, 0.45)', drawTicks: false },
+              ticks: {
+                color: '#64748b',
+                maxTicksLimit: 9,
+                font: { family: 'JetBrains Mono', size: 10 }
+              }
+            },
+            y: {
+              grid: { color: 'rgba(30, 41, 59, 0.65)', drawTicks: false },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => `${v}%`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // IV Rank Regime Distribution Bar Chart
+    function renderRegimeChart(ds) {
+      const ctx = document.getElementById('regimeBarChart').getContext('2d');
+      if (regimeBarChartInstance) {
+        regimeBarChartInstance.destroy();
+      }
+
+      regimeBarChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Low IVR (<30%)', 'Medium IVR (30–60%)', 'High IVR (>60%)'],
+          datasets: [{
+            label: '% of Trading Days',
+            data: [ds.zones.lowPct, ds.zones.medPct, ds.zones.highPct],
+            backgroundColor: [
+              'rgba(16, 185, 129, 0.78)',
+              'rgba(245, 158, 11, 0.78)',
+              'rgba(244, 63, 94, 0.78)'
+            ],
+            borderColor: ['#10b981', '#f59e0b', '#f43f5e'],
+            borderWidth: 1.5,
+            borderRadius: 6,
+            barPercentage: 0.6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleFont: { family: 'Inter', size: 12 },
+              bodyFont: { family: 'JetBrains Mono', size: 12 },
+              callbacks: {
+                label: (item) => ` ${item.parsed.y.toFixed(1)}% of days`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#cbd5e1', font: { family: 'Inter', size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: 'rgba(30, 41, 59, 0.65)' },
+              ticks: {
+                color: '#94a3b8',
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => `${v}%`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Load a ticker in demo mode
+    function loadTicker(symbol) {
+      const clean = symbol.trim().toUpperCase();
+      if (!clean) return;
+      currentTicker = clean;
+      isCustomMode = false;
+      document.getElementById('tickerInput').value = clean;
+      activeDataset = buildDataset(clean);
+      renderDashboard(activeDataset);
+    }
+
+    // Initialize quick-select pills
+    function initQuickPills() {
+      const container = document.getElementById('quickPills');
+      container.innerHTML = '';
+      QUICK_TICKERS.forEach((sym) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.ticker = sym;
+        btn.textContent = sym;
+        btn.className = 'ticker-pill px-2.5 py-1 rounded-md text-xs font-medium mono bg-slate-800/70 text-slate-300 border border-slate-700/80 hover:border-slate-500 hover:text-white transition';
+        btn.addEventListener('click', () => loadTicker(sym));
+        container.appendChild(btn);
+      });
+    }
+
+    // Modal handlers
+    const modal = document.getElementById('customModal');
+    function openModal() {
+      document.getElementById('customTicker').value = activeDataset.ticker;
+      document.getElementById('customCurrentIv').value = activeDataset.currentIv.toFixed(1);
+      document.getElementById('customLowIv').value = activeDataset.lowVal.toFixed(1);
+      document.getElementById('customHighIv').value = activeDataset.highVal.toFixed(1);
+      document.getElementById('customFormError').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Wire events
+    document.getElementById('tickerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      loadTicker(document.getElementById('tickerInput').value);
+    });
+
+    document.querySelectorAll('.tf-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTimeframe = parseInt(btn.dataset.days, 10);
+        document.querySelectorAll('.tf-btn').forEach((b) => {
+          b.className = 'tf-btn px-3 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition';
+        });
+        btn.className = 'tf-btn px-3 py-1 rounded-md text-xs font-semibold bg-slate-700 text-white transition';
+        renderLineChart(activeDataset, currentTimeframe);
+      });
+    });
+
+    document.getElementById('openCustomModal').addEventListener('click', openModal);
+    document.getElementById('openCustomModalMobile').addEventListener('click', openModal);
+    document.getElementById('closeCustomModal').addEventListener('click', closeModal);
+    document.getElementById('cancelCustomBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      closeModal();
+      loadTicker(currentTicker);
+    });
+
+    document.getElementById('customInputsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sym = document.getElementById('customTicker').value.trim().toUpperCase();
+      const cur = parseFloat(document.getElementById('customCurrentIv').value);
+      const low = parseFloat(document.getElementById('customLowIv').value);
+      const high = parseFloat(document.getElementById('customHighIv').value);
+      const errEl = document.getElementById('customFormError');
+
+      if (!sym) {
+        errEl.textContent = 'Please enter a valid ticker symbol.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (isNaN(cur) || isNaN(low) || isNaN(high) || low >= high) {
+        errEl.textContent = '52-Week Low IV must be strictly less than 52-Week High IV.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (cur < low || cur > high) {
+        errEl.textContent = 'Current IV should be within your 52-Week Low and High range.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentTicker = sym;
+      isCustomMode = true;
+      document.getElementById('tickerInput').value = sym;
+      activeDataset = buildDataset(sym, { current: cur, low, high });
+      closeModal();
+      renderDashboard(activeDataset);
+    });
+
+    // Boot
+    initQuickPills();
+    loadTicker('NVDA');
+  </script>
+</body>
+</html>
+```
