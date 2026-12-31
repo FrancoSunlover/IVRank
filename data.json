@@ -1,11 +1,11 @@
 {
   "MU": {
-    "current_iv": 57.36,
-    "high_52w": 57.36,
+    "current_iv": 58.59,
+    "high_52w": 58.59,
     "low_52w": 55.15,
     "iv_rank": 100.0,
-    "iv_percentile": 75.0,
-    "updated": "2026-12-30",
+    "iv_percentile": 80.0,
+    "updated": "2026-12-31",
     "seed_high": null,
     "seed_low": null,
     "history": [
@@ -24,16 +24,20 @@
       {
         "date": "2026-12-30",
         "iv": 57.36
+      },
+      {
+        "date": "2026-12-31",
+        "iv": 58.59
       }
     ]
   },
   "NVDA": {
-    "current_iv": 49.57,
-    "high_52w": 49.57,
+    "current_iv": 50.18,
+    "high_52w": 50.18,
     "low_52w": 47.64,
     "iv_rank": 100.0,
-    "iv_percentile": 75.0,
-    "updated": "2026-12-30",
+    "iv_percentile": 80.0,
+    "updated": "2026-12-31",
     "seed_high": null,
     "seed_low": null,
     "history": [
@@ -52,16 +56,20 @@
       {
         "date": "2026-12-30",
         "iv": 49.57
+      },
+      {
+        "date": "2026-12-31",
+        "iv": 50.18
       }
     ]
   },
   "SPY": {
-    "current_iv": 13.81,
-    "high_52w": 13.81,
+    "current_iv": 14.58,
+    "high_52w": 14.58,
     "low_52w": 12.72,
     "iv_rank": 100.0,
-    "iv_percentile": 75.0,
-    "updated": "2026-12-30",
+    "iv_percentile": 80.0,
+    "updated": "2026-12-31",
     "seed_high": null,
     "seed_low": null,
     "history": [
@@ -80,16 +88,20 @@
       {
         "date": "2026-12-30",
         "iv": 13.81
+      },
+      {
+        "date": "2026-12-31",
+        "iv": 14.58
       }
     ]
   },
   "AAPL": {
-    "current_iv": 25.24,
-    "high_52w": 25.24,
+    "current_iv": 26.36,
+    "high_52w": 26.36,
     "low_52w": 23.56,
     "iv_rank": 100.0,
-    "iv_percentile": 75.0,
-    "updated": "2026-12-30",
+    "iv_percentile": 80.0,
+    "updated": "2026-12-31",
     "seed_high": null,
     "seed_low": null,
     "history": [
@@ -108,16 +120,20 @@
       {
         "date": "2026-12-30",
         "iv": 25.24
+      },
+      {
+        "date": "2026-12-31",
+        "iv": 26.36
       }
     ]
   },
   "TSLA": {
-    "current_iv": 48.0,
-    "high_52w": 48.0,
+    "current_iv": 49.56,
+    "high_52w": 49.56,
     "low_52w": 44.39,
     "iv_rank": 100.0,
-    "iv_percentile": 75.0,
-    "updated": "2026-12-30",
+    "iv_percentile": 80.0,
+    "updated": "2026-12-31",
     "seed_high": null,
     "seed_low": null,
     "history": [
@@ -136,16 +152,20 @@
       {
         "date": "2026-12-30",
         "iv": 48.0
+      },
+      {
+        "date": "2026-12-31",
+        "iv": 49.56
       }
     ]
   },
   "META": {
-    "current_iv": 46.02,
-    "high_52w": 46.02,
+    "current_iv": 47.59,
+    "high_52w": 47.59,
     "low_52w": 42.29,
     "iv_rank": 100.0,
-    "iv_percentile": 75.0,
-    "updated": "2026-12-30",
+    "iv_percentile": 80.0,
+    "updated": "2026-12-31",
     "seed_high": null,
     "seed_low": null,
     "history": [
@@ -164,16 +184,20 @@
       {
         "date": "2026-12-30",
         "iv": 46.02
+      },
+      {
+        "date": "2026-12-31",
+        "iv": 47.59
       }
     ]
   },
   "PLTR": {
-    "current_iv": 45.03,
-    "high_52w": 45.03,
+    "current_iv": 47.02,
+    "high_52w": 47.02,
     "low_52w": 42.65,
     "iv_rank": 100.0,
-    "iv_percentile": 75.0,
-    "updated": "2026-12-30",
+    "iv_percentile": 80.0,
+    "updated": "2026-12-31",
     "seed_high": null,
     "seed_low": null,
     "history": [
@@ -192,6 +216,10 @@
       {
         "date": "2026-12-30",
         "iv": 45.03
+      },
+      {
+        "date": "2026-12-31",
+        "iv": 47.02
       }
     ]
   }
